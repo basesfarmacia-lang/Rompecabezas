@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>RompecabezasNuestro</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="shortcut icon" href="icon.png" type="image/x-icon">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    #pantalla-inicio {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('Galaxia.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5000; /* Muy alto para que tape todo */
+  transition: opacity 1s ease; /* Efecto de desvanecimiento */
+}
+
+.contenido-inicio {
+  text-align: center;
+  color: white;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#btn-empezar {
+  background-color: #ff4081;
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  font-size: 22px;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 20px;
+  box-shadow: 0 0 20px rgba(255, 64, 129, 0.5);
+  transition: transform 0.3s;
+}
+
+#btn-empezar:hover {
+  transform: scale(1.1);
+}
+/* El fondo oscuro que cubre la pantalla */
+.modal {
+  display: none; /* Oculto por defecto */
+  position: fixed;
+  z-index: 10000; /* Muy alto para que el confeti no lo tape del todo */
+  left: 0; top: 0; 
+  width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Fondo negro semi-transparente */
+  justify-content: center;
+  align-items: center;
+  
+  /* ESTA ES LA CLAVE: Desenfoque del fondo (la galaxia y la foto) */
+  backdrop-filter: blur(8px); 
+  -webkit-backdrop-filter: blur(8px); /* Para Safari */
+  
+  transition: opacity 0.5s ease;
+}
+
+/* El cuadro blanco transparente donde va el texto */
+.contenido-modal {
+  background: rgba(255, 255, 255, 0.15); /* Blanco muy transparente */
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  
+  /* Borde sutil y brillo */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  
+  /* Para que el texto resalte sobre la transparencia */
+  color: white; 
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  
+  max-width: 80%;
+  width: 400px;
+}
+
+/* Estilo para el título del mensaje (¡Lo lograste!) */
+.contenido-modal h2 {
+  color: #ffffff; /* Rosa vibrante */
+  text-shadow: 0 0 10px rgba(255, 64, 129, 0.5);
+  margin-top: 0;
+  font-size: 28px;
+}
+
+/* Estilo para el botón de Reiniciar (igual que el de inicio) */
+.contenido-modal button {
+  background-color: #ff4081;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 50px;
+  font-size: 18px;
+  cursor: pointer;
+  margin-top: 25px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(255, 64, 129, 0.3);
+  transition: transform 0.3s;
+}
+
+.contenido-modal button:hover {
+  transform: scale(1.1);
+}
+    body {
+  font-family: Arial, Helvetica, "Liberation Sans", FreeSans, sans-serif;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  /* --- CAMBIOS PARA LA GALAXIA --- */
+  background-image: url('Galaxia.jpg'); 
+  /* Nota: He puesto un enlace de ejemplo, puedes cambiarlo por tu archivo 'galaxia.jpg' */
+  
+  background-size: cover;       /* Estira la imagen para cubrir todo */
+  background-position: center;  /* Centra la galaxia */
+  background-attachment: fixed; /* El fondo no se mueve al mover las piezas */
+  background-repeat: no-repeat;
+  background-color: #000;       /* Color de respaldo por si la imagen tarda en cargar */
+  height: 100;
+  width: 100;
+}
+
+    #menu {
+      position: relative;
+      list-style-type: none;
+      padding-left: 25px;
+      z-index: 1000;
+      display: inline-block;
+      text-align: center;
+      font-size: 50px;
+    }
+
+    #menu li {
+      margin: 2px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background-color: #a7aab9;
+    }
+
+    #menu li:hover {
+      background-color: #a7aab9;
+    }
+
+    #forPuzzle {
+      position: absolute;
+      width: 95vw;
+      height: 95vh;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: transparent;
+      overflow: hidden;
+    }
+
+    .polypiece {
+      display: block;
+      overflow: hidden;
+      position: absolute;
+    }
+
+    .moving {
+      transition-property: top, left;
+      transition-duration: 1s;
+      transition-timing-function: linear;
+    }
+
+    .gameCanvas {
+      display: none;
+      overflow: hidden;
+      position: absolute;
+    }
+  
+    select {
+      font-size: 40px; 
+      height: 50px;
+      width: 200px; 
+    }
+
+    select option {
+      font-size: 15px; 
+    }
+    .titulo-juego {
+  position: absolute;
+  top: 20px;          /* Espacio desde arriba */
+  width: 100%;        /* Centrado en todo el ancho */
+  text-align: center;
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 40px;
+  font-weight: bold;
+  z-index: 1001;      /* Por encima de las piezas */
+  text-shadow: 0 0 10px #ff4081, 0 0 20px #ff4081; /* Brillo rosa tipo neón */
+  pointer-events: none; /* Esto permite que puedas hacer clic "a través" del título si hay piezas debajo */
+  margin: 0;
+}
+
+/* Ajuste para celulares */
+@media (max-width: 600px) {
+  .titulo-juego {
+    font-size: 24px;
+    top: 10px;
+  }
+}
+  </style>
+</head>
+<body>
+  <audio id="musicaFondo" loop>
+  <source src="Perdoname.mpeg" type="audio/mpeg">
+  Tu navegador no soporta el audio.
+</audio>
+  <div id="pantalla-inicio">
+  <div class="contenido-inicio">
+    <h1>Hola❤️Princesa Hermosa😍</h1>
+    <p>Tengo una sorpresa preparada para ti...</p>
+    <button id="btn-empezar" onclick="comenzarExperiencia()">Propiedad de Dra.Analú🥰😏😋 🎁</button>
+  </div>
+</div>
+<h1 class="titulo-juego">Eres My Universo😍, Diosa de la Existencia ❤️</h1>
+<div id="forPuzzle"></div>
+  <ul id="menu">
+    <li>&#x2630;</li>
+    <li>Por defecto</li>
+    <li>Subir Imagen</li>
+    <li>Forma: <select id="shape">
+        <option value="1" selected>Clásica</option>
+        <option value="2">Triangular</option>
+        <option value="3">Redonda</option>
+        <option value="4">Recta</option>
+      </select></li>
+    <li>12 piezas</li>
+    <li>25 piezas</li>
+    <li>50 piezas</li>
+    <li>100 piezas</li>
+    <li>200 piezas</li>
+  </ul>
+
+  <script src="./script.js"></script>
+  <script>
+    function comenzarExperiencia() {
+    // 1. Obtener los elementos
+    const inicio = document.getElementById('pantalla-inicio');
+    const musica = document.getElementById('musicaFondo');
+
+    // 2. Iniciar la música (esto ya funcionará porque hubo un clic del usuario)
+    if (musica) {
+        musica.volume = 0.6; // Volumen al 60% para que no asuste
+        musica.play().catch(error => console.log("Error al reproducir:", error));
+    }
+
+    // 3. Efecto visual de desvanecimiento
+    inicio.style.opacity = '0';
+    setTimeout(() => {
+        inicio.style.display = 'none';
+    }, 1000);
+}
+    // Deshabilitar menú contextual
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+
+    // Deshabilitar teclas de inspección de código
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'F12') {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.key === 'u') {
+        e.preventDefault();
+      }
+    });
+
+    "use strict";
+
+    let puzzle, autoStart;
+
+    const mhypot = Math.hypot,
+      mrandom = Math.random,
+      mmax = Math.max,
+      mmin = Math.min,
+      mround = Math.round,
+      mfloor = Math.floor,
+      msqrt = Math.sqrt,
+      mabs = Math.abs;
+
+    // Determina si se está en modo miniatura (CodePen)
+    function isMiniature() {
+      return location.pathname.includes('/fullcpgrid/');
+    }
+
+    // Genera un número aleatorio entre min y max. Si no hay max, entre 0 y min.
+    function alea(min, max) {
+      if (typeof max == 'undefined') return min * mrandom();
+      return min + (max - min) * mrandom();
+    }
+
+    // Genera un número entero aleatorio entre min y max.
+    function intAlea(min, max) {
+      if (typeof max == 'undefined') {
+        max = min; min = 0;
+      }
+      return mfloor(min + (max - min) * mrandom());
+    }
+
+    // Mezcla los elementos de un array
+    function arrayShuffle(array) {
+      let k1, temp;
+      for (let k = array.length - 1; k >= 1; --k) {
+        k1 = intAlea(0, k + 1);
+        temp = array[k];
+        array[k] = array[k1];
+        array[k1] = temp;
+      }
+      return array;
+    }
+
+    // Clase para manejar puntos (coordenadas x, y)
+    class Point {
+      constructor(x, y) {
+        this.x = Number(x);
+        this.y = Number(y);
+      }
+      copy() {
+        return new Point(this.x, this.y);
+      }
+      distance(otherPoint) {
+        return mhypot(this.x - otherPoint.x, this.y - otherPoint.y);
+      }
+    }
+
+    // Clase para segmentos orientados entre dos puntos
+    class Segment {
+      constructor(p1, p2) {
+        this.p1 = new Point(p1.x, p1.y);
+        this.p2 = new Point(p2.x, p2.y);
+      }
+      dx() {
+        return this.p2.x - this.p1.x;
+      }
+      dy() {
+        return this.p2.y - this.p1.y;
+      }
+      length() {
+        return mhypot(this.dx(), this.dy());
+      }
+      // Devuelve un punto a una distancia relativa de p1 hacia p2
+      pointOnRelative(coeff) {
+        let dx = this.dx();
+        let dy = this.dy();
+        return new Point(this.p1.x + coeff * dx, this.p1.y + coeff * dy);
+      }
+    }
+
+    // Clase que representa un lado de una pieza de rompecabezas
+    class Side {
+      constructor() {
+        this.type = ""; // "d" para línea recta o "z" para zigzag/clásico
+        this.points = []; // Puntos reales o puntos de curva Bézier
+      }
+
+      // Devuelve una copia del lado pero con los puntos invertidos
+      reversed() {
+        const ns = new Side();
+        ns.type = this.type;
+        ns.points = this.points.slice().reverse();
+        return ns;
+      }
+
+      // Calcula los puntos reales basados en la escala del rompecabezas
+      scale(puzzle) {
+        const coefx = puzzle.scalex;
+        const coefy = puzzle.scaley;
+        this.scaledPoints = this.points.map(p => new Point(p.x * coefx, p.y * coefy));
+      }
+
+      // Dibuja la ruta en el contexto 2D
+      drawPath(ctx, shiftx, shifty, withoutMoveTo) {
+        if (!withoutMoveTo) {
+          ctx.moveTo(this.scaledPoints[0].x + shiftx, this.scaledPoints[0].y + shifty);
+        }
+        if (this.type == "d") {
+          ctx.lineTo(this.scaledPoints[1].x + shiftx, this.scaledPoints[1].y + shifty);
+        } else { // Lado tipo rompecabezas (curvas)
+          for (let k = 1; k < this.scaledPoints.length - 1; k += 3) {
+            ctx.bezierCurveTo(this.scaledPoints[k].x + shiftx, this.scaledPoints[k].y + shifty,
+              this.scaledPoints[k + 1].x + shiftx, this.scaledPoints[k + 1].y + shifty,
+              this.scaledPoints[k + 2].x + shiftx, this.scaledPoints[k + 2].y + shifty);
+          }
+        }
+      }
+    }
+
+    // Función para deformar un lado (Estilo Clásico)
+    function twist0(side, ca, cb) {
+      const seg0 = new Segment(side.points[0], side.points[1]);
+      const dxh = seg0.dx();
+      const dyh = seg0.dy();
+      const seg1 = new Segment(ca, cb);
+      const mid0 = seg0.pointOnRelative(0.5);
+      const mid1 = seg1.pointOnRelative(0.5);
+      const segMid = new Segment(mid0, mid1);
+      const dxv = segMid.dx();
+      const dyv = segMid.dy();
+
+      const scalex = alea(0.8, 1);
+      const scaley = alea(0.9, 1);
+      const mid = alea(0.45, 0.55);
+
+      const pa = pointAt(mid - 1 / 12 * scalex, 1 / 12 * scaley);
+      const pb = pointAt(mid - 2 / 12 * scalex, 3 / 12 * scaley);
+      const pc = pointAt(mid, 4 / 12 * scaley);
+      const pd = pointAt(mid + 2 / 12 * scalex, 3 / 12 * scaley);
+      const pe = pointAt(mid + 1 / 12 * scalex, 1 / 12 * scaley);
+
+      side.points = [seg0.p1,
+      new Point(seg0.p1.x + 5 / 12 * dxh * 0.52, seg0.p1.y + 5 / 12 * dyh * 0.52),
+      new Point(pa.x - 1 / 12 * dxv * 0.72, pa.y - 1 / 12 * dyv * 0.72),
+      pa,
+      new Point(pa.x + 1 / 12 * dxv * 0.72, pa.y + 1 / 12 * dyv * 0.72),
+      new Point(pb.x - 1 / 12 * dxv * 0.92, pb.y - 1 / 12 * dyv * 0.92),
+      pb,
+      new Point(pb.x + 1 / 12 * dxv * 0.52, pb.y + 1 / 12 * dyv * 0.52),
+      new Point(pc.x - 2 / 12 * dxh * 0.40, pc.y - 2 / 12 * dyh * 0.40),
+      pc,
+      new Point(pc.x + 2 / 12 * dxh * 0.40, pc.y + 2 / 12 * dyh * 0.40),
+      new Point(pd.x + 1 / 12 * dxv * 0.52, pd.y + 1 / 12 * dyv * 0.52),
+      pd,
+      new Point(pd.x - 1 / 12 * dxv * 0.92, pd.y - 1 / 12 * dyv * 0.92),
+      new Point(pe.x + 1 / 12 * dxv * 0.72, pe.y + 1 / 12 * dyv * 0.72),
+      pe,
+      new Point(pe.x - 1 / 12 * dxv * 0.72, pe.y - 1 / 12 * dyv * 0.72),
+      new Point(seg0.p2.x - 5 / 12 * dxh * 0.52, seg0.p2.y - 5 / 12 * dyh * 0.52),
+      seg0.p2];
+      side.type = "z";
+
+      function pointAt(coeffh, coeffv) {
+        return new Point(seg0.p1.x + coeffh * dxh + coeffv * dxv,
+          seg0.p1.y + coeffh * dyh + coeffv * dyv);
+      }
+    }
+
+    // Función para deformar un lado (Estilo Triangular)
+    function twist1(side, ca, cb) {
+      const seg0 = new Segment(side.points[0], side.points[1]);
+      const dxh = seg0.dx();
+      const dyh = seg0.dy();
+      const seg1 = new Segment(ca, cb);
+      const mid0 = seg0.pointOnRelative(0.5);
+      const mid1 = seg1.pointOnRelative(0.5);
+      const segMid = new Segment(mid0, mid1);
+      const dxv = segMid.dx();
+      const dyv = segMid.dy();
+
+      const pa = pointAt(alea(0.3, 0.35), alea(-0.05, 0.05));
+      const pb = pointAt(alea(0.45, 0.55), alea(0.2, 0.3));
+      const pc = pointAt(alea(0.65, 0.78), alea(-0.05, 0.05));
+
+      side.points = [seg0.p1, seg0.p1, pa, pa, pa, pb, pb, pb, pc, pc, pc, seg0.p2, seg0.p2];
+      side.type = "z";
+
+      function pointAt(coeffh, coeffv) {
+        return new Point(seg0.p1.x + coeffh * dxh + coeffv * dxv,
+          seg0.p1.y + coeffh * dyh + coeffv * dyv);
+      }
+    }
+
+    // Función para deformar un lado (Estilo Redondo)
+    function twist2(side, ca, cb) {
+      const seg0 = new Segment(side.points[0], side.points[1]);
+      const dxh = seg0.dx();
+      const dyh = seg0.dy();
+      const seg1 = new Segment(ca, cb);
+      const mid0 = seg0.pointOnRelative(0.5);
+      const mid1 = seg1.pointOnRelative(0.5);
+      const segMid = new Segment(mid0, mid1);
+      const dxv = segMid.dx();
+      const dyv = segMid.dy();
+
+      const hmid = alea(0.45, 0.55);
+      const vmid = alea(0.4, 0.5);
+      const pc = pointAt(hmid, vmid);
+      let sega = new Segment(seg0.p1, pc);
+      const pb = sega.pointOnRelative(2 / 3);
+      sega = new Segment(seg0.p2, pc);
+      const pd = sega.pointOnRelative(2 / 3);
+
+      side.points = [seg0.p1, pb, pd, seg0.p2];
+      side.type = "z";
+
+      function pointAt(coeffh, coeffv) {
+        return new Point(seg0.p1.x + coeffh * dxh + coeffv * dxv,
+          seg0.p1.y + coeffh * dyh + coeffv * dyv);
+      }
+    }
+
+    // Función para deformar un lado (Estilo Recto - sin deformación)
+    function twist3(side, ca, cb) {
+      side.points = [side.points[0], side.points[1]];
+    }
+
+    // Clase Pieza (objeto con 4 lados)
+    class Piece {
+      constructor(kx, ky) {
+        this.ts = new Side(); // Lado superior (top)
+        this.rs = new Side(); // Lado derecho (right)
+        this.bs = new Side(); // Lado inferior (bottom)
+        this.ls = new Side(); // Lado izquierdo (left)
+        this.kx = kx;
+        this.ky = ky;
+      }
+      scale(puzzle) {
+        this.ts.scale(puzzle);
+        this.rs.scale(puzzle);
+        this.bs.scale(puzzle);
+        this.ls.scale(puzzle);
+      }
+    }
+
+    // Clase PolyPiece (representa una o más piezas unidas)
+    class PolyPiece {
+      constructor(initialPiece, puzzle) {
+        this.pckxmin = initialPiece.kx;
+        this.pckxmax = initialPiece.kx + 1;
+        this.pckymin = initialPiece.ky;
+        this.pckymax = initialPiece.ky + 1;
+        this.pieces = [initialPiece];
+        this.puzzle = puzzle;
+        this.listLoops();
+
+        this.canvas = document.createElement('CANVAS');
+        // El tamaño y z-index se definirán después
+        puzzle.container.appendChild(this.canvas);
+        this.canvas.classList.add('polypiece');
+        this.ctx = this.canvas.getContext("2d");
+      }
+
+      // Fusiona este polypiece con otro
+      merge(otherPoly) {
+        const orgpckxmin = this.pckxmin;
+        const orgpckymin = this.pckymin;
+
+        // Eliminar el otro de la lista de piezas
+        const kOther = this.puzzle.polyPieces.indexOf(otherPoly);
+        this.puzzle.polyPieces.splice(kOther, 1);
+
+        // Eliminar su canvas del contenedor
+        this.puzzle.container.removeChild(otherPoly.canvas);
+
+        for (let k = 0; k < otherPoly.pieces.length; ++k) {
+          this.pieces.push(otherPoly.pieces[k]);
+          // Vigilar límites (más a la izquierda, arriba, etc.)
+          if (otherPoly.pieces[k].kx < this.pckxmin) this.pckxmin = otherPoly.pieces[k].kx;
+          if (otherPoly.pieces[k].kx + 1 > this.pckxmax) this.pckxmax = otherPoly.pieces[k].kx + 1;
+          if (otherPoly.pieces[k].ky < this.pckymin) this.pckymin = otherPoly.pieces[k].ky;
+          if (otherPoly.pieces[k].ky + 1 > this.pckymax) this.pckymax = otherPoly.pieces[k].ky + 1;
+        }
+
+        // Ordenar piezas por kx, ky
+        this.pieces.sort(function (p1, p2) {
+          if (p1.ky < p2.ky) return -1;
+          if (p1.ky > p2.ky) return 1;
+          if (p1.kx < p2.kx) return -1;
+          if (p1.kx > p2.kx) return 1;
+          return 0;
+        });
+
+        // Redefinir bordes consecutivos
+        this.listLoops();
+        this.drawImage();
+        this.moveTo(this.x + this.puzzle.scalex * (this.pckxmin - orgpckxmin),
+          this.y + this.puzzle.scaley * (this.pckymin - orgpckymin));
+
+        this.puzzle.evaluateZIndex();
+      }
+
+      // Verifica si este polypiece está cerca de otro para conectarse
+      ifNear(otherPoly) {
+        let p1, p2;
+        let puzzle = this.puzzle;
+        // Coordenadas del origen de la imagen completa para este PolyPiece
+        let x = this.x - puzzle.scalex * this.pckxmin;
+        let y = this.y - puzzle.scaley * this.pckymin;
+        let ppx = otherPoly.x - puzzle.scalex * otherPoly.pckxmin;
+        let ppy = otherPoly.y - puzzle.scaley * otherPoly.pckymin;
+        
+        if (mhypot(x - ppx, y - ppy) >= puzzle.dConnect) return false; // No están lo bastante cerca
+
+        // Si están en buena posición relativa, ¿tienen un lado común?
+        for (let k = this.pieces.length - 1; k >= 0; --k) {
+          p1 = this.pieces[k];
+          for (let ko = otherPoly.pieces.length - 1; ko >= 0; --ko) {
+            p2 = otherPoly.pieces[ko];
+            if (p1.kx == p2.kx && mabs(p1.ky - p2.ky) == 1) return true; // Vecinos verticales
+            if (p1.ky == p2.ky && mabs(p1.kx - p2.kx) == 1) return true; // Vecinos horizontales
+          }
+        }
+        return false;
+      }
+
+      // Crea la lista de bucles de bordes para dibujar el contorno
+      listLoops() {
+        const that = this;
+        // Verifica si un borde es compartido con otra pieza del mismo polypiece
+        function edgeIsCommon(kx, ky, edge) {
+          let k;
+          switch (edge) {
+            case 0: ky--; break; // Borde superior
+            case 1: kx++; break; // Borde derecho
+            case 2: ky++; break; // Borde inferior
+            case 3: kx--; break; // Borde izquierdo
+          }
+          for (k = 0; k < that.pieces.length; k++) {
+            if (kx == that.pieces[k].kx && ky == that.pieces[k].ky) return true;
+          }
+          return false;
+        }
+
+        // Verifica si un borde ya está en la lista temporal de bordes
+        function edgeIsInTbEdges(kx, ky, edge) {
+          let k;
+          for (k = 0; k < tbEdges.length; k++) {
+            if (kx == tbEdges[k].kx && ky == tbEdges[k].ky && edge == tbEdges[k].edge) return k;
+          }
+          return false;
+        }
+
+        let tbLoops = []; 
+        let tbEdges = []; // Bordes que no son compartidos (forman el contorno)
+        let k, kEdge, lp, currEdge, tries, edgeNumber, potNext;
+
+        // Tabla de intentos para encontrar el siguiente borde contiguo
+        let tbTries = [
+          [{ dkx: 0, dky: 0, edge: 1 }, { dkx: 1, dky: 0, edge: 0 }, { dkx: 1, dky: -1, edge: 3 }], // Desde borde 0
+          [{ dkx: 0, dky: 0, edge: 2 }, { dkx: 0, dky: 1, edge: 1 }, { dkx: 1, dky: 1, edge: 0 }], // Desde borde 1
+          [{ dkx: 0, dky: 0, edge: 3 }, { dkx: -1, dky: 0, edge: 2 }, { dkx: -1, dky: 1, edge: 1 }], // Desde borde 2
+          [{ dkx: 0, dky: 0, edge: 0 }, { dkx: 0, dky: -1, edge: 3 }, { dkx: -1, dky: -1, edge: 2 }] // Desde borde 3
+        ];
+
+        // Crear lista de bordes no compartidos
+        for (k = 0; k < this.pieces.length; k++) {
+          for (kEdge = 0; kEdge < 4; kEdge++) {
+            if (!edgeIsCommon(this.pieces[k].kx, this.pieces[k].ky, kEdge))
+              tbEdges.push({ kx: this.pieces[k].kx, ky: this.pieces[k].ky, edge: kEdge, kp: k });
+          }
+        }
+
+        while (tbEdges.length > 0) {
+          lp = [];
+          currEdge = tbEdges[0];
+          lp.push(currEdge);
+          tbEdges.splice(0, 1);
+          do {
+            for (tries = 0; tries < 3; tries++) {
+              potNext = tbTries[currEdge.edge][tries];
+              edgeNumber = edgeIsInTbEdges(currEdge.kx + potNext.dkx, currEdge.ky + potNext.dky, potNext.edge);
+              if (edgeNumber === false) continue;
+              currEdge = tbEdges[edgeNumber];
+              lp.push(currEdge);
+              tbEdges.splice(edgeNumber, 1);
+              break;
+            }
+            if (edgeNumber === false) break; // Bucle cerrado
+          } while (1);
+          tbLoops.push(lp);
+        }
+
+        // Reemplazar componentes por los lados reales de las piezas
+        this.tbLoops = tbLoops.map(loop => loop.map(edge => {
+          let cell = this.pieces[edge.kp];
+          if (edge.edge == 0) return cell.ts;
+          if (edge.edge == 1) return cell.rs;
+          if (edge.edge == 2) return cell.bs;
+          return cell.ls;
+        }));
+      }
+
+      // Dibuja el camino de todos los bucles
+      drawPath(ctx, shiftx, shifty) {
+        this.tbLoops.forEach(loop => {
+          let without = false;
+          loop.forEach(side => {
+            side.drawPath(ctx, shiftx, shifty, without);
+            without = true;
+          });
+          ctx.closePath();
+        });
+      }
+
+      // Dibuja la imagen recortada de las piezas en el canvas del polypiece
+      drawImage() {
+        puzzle = this.puzzle;
+        this.nx = this.pckxmax - this.pckxmin + 1;
+        this.ny = this.pckymax - this.pckymin + 1;
+        this.canvas.width = this.nx * puzzle.scalex;
+        this.canvas.height = this.ny * puzzle.scaley;
+
+        // Diferencia entre posición en este canvas y posición en la imagen del juego
+        this.offsx = (this.pckxmin - 0.5) * puzzle.scalex;
+        this.offsy = (this.pckymin - 0.5) * puzzle.scaley;
+
+        this.path = new Path2D();
+        this.drawPath(this.path, -this.offsx, -this.offsy);
+
+        // Crear sombra
+        this.ctx.fillStyle = 'none';
+        this.ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        this.ctx.shadowBlur = 4;
+        this.ctx.shadowOffsetX = 4;
+        this.ctx.shadowOffsetY = 4;
+        this.ctx.fill(this.path);
+        this.ctx.shadowColor = 'rgba(0, 0, 0, 0)'; // Detener efecto sombra
+
+        this.pieces.forEach((pp, kk) => {
+          this.ctx.save();
+          const path = new Path2D();
+          const shiftx = -this.offsx;
+          const shifty = -this.offsy;
+          pp.ts.drawPath(path, shiftx, shifty, false);
+          pp.rs.drawPath(path, shiftx, shifty, true);
+          pp.bs.drawPath(path, shiftx, shifty, true);
+          pp.ls.drawPath(path, shiftx, shifty, true);
+          path.closePath();
+
+          this.ctx.clip(path);
+          
+          // No copiar coordenadas negativas, no funciona en todos los navegadores
+          const srcx = pp.kx ? ((pp.kx - 0.5) * puzzle.scalex) : 0;
+          const srcy = pp.ky ? ((pp.ky - 0.5) * puzzle.scaley) : 0;
+
+          const destx = (pp.kx ? 0 : puzzle.scalex / 2) + (pp.kx - this.pckxmin) * puzzle.scalex;
+          const desty = (pp.ky ? 0 : puzzle.scaley / 2) + (pp.ky - this.pckymin) * puzzle.scaley;
+
+          let w = 2 * puzzle.scalex;
+          let h = 2 * puzzle.scaley;
+          if (srcx + w > puzzle.gameCanvas.width) w = puzzle.gameCanvas.width - srcx;
+          if (srcy + h > puzzle.gameCanvas.height) h = puzzle.gameCanvas.height - srcy;
+
+          this.ctx.drawImage(puzzle.gameCanvas, srcx, srcy, w, h, destx, desty, w, h);
+
+          // Efecto de relieve (emboss)
+          this.ctx.translate(puzzle.embossThickness / 2, -puzzle.embossThickness / 2);
+          this.ctx.lineWidth = puzzle.embossThickness;
+          this.ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+          this.ctx.stroke(path);
+
+          this.ctx.translate(-puzzle.embossThickness, puzzle.embossThickness);
+          this.ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+          this.ctx.stroke(path);
+          this.ctx.restore();
+        });
+      }
+
+      // Mueve el canvas a una posición específica
+      moveTo(x, y) {
+        this.x = x;
+        this.y = y;
+        this.canvas.style.left = x + 'px';
+        this.canvas.style.top = y + 'px';
+      }
+
+      // Mueve la pieza a su lugar inicial correcto
+      moveToInitialPlace() {
+        const puzzle = this.puzzle;
+        this.moveTo(puzzle.offsx + (this.pckxmin - 0.5) * puzzle.scalex,
+          puzzle.offsy + (this.pckymin - 0.5) * puzzle.scaley);
+      }
+    }
+
+    // Clase principal del Rompecabezas
+    class Puzzle {
+      constructor(params) {
+        this.autoStart = false;
+        this.container = (typeof params.container == "string") ?
+          document.getElementById(params.container) : params.container;
+
+        // Listeners de eventos de ratón y táctiles
+        this.container.addEventListener("mousedown", event => {
+          event.preventDefault();
+          events.push({ event: 'touch', position: this.relativeMouseCoordinates(event) });
+        });
+        this.container.addEventListener("touchstart", event => {
+          event.preventDefault();
+          if (event.touches.length != 1) return;
+          let ev = event.touches[0];
+          events.push({ event: 'touch', position: this.relativeMouseCoordinates(ev) });
+        }, { passive: false });
+
+        this.container.addEventListener("mouseup", event => {
+          event.preventDefault();
+          handleLeave();
+        });
+        this.container.addEventListener("touchend", handleLeave);
+        this.container.addEventListener("touchleave", handleLeave);
+        this.container.addEventListener("touchcancel", handleLeave);
+
+        this.container.addEventListener("mousemove", event => {
+          event.preventDefault();
+          // No acumular eventos de movimiento, solo el actual
+          if (events.length && events[events.length - 1].event == "move") events.pop();
+          events.push({ event: 'move', position: this.relativeMouseCoordinates(event) });
+        });
+        this.container.addEventListener("touchmove", event => {
+          event.preventDefault();
+          if (event.touches.length != 1) return;
+          let ev = event.touches[0];
+          if (events.length && events[events.length - 1].event == "move") events.pop();
+          events.push({ event: 'move', position: this.relativeMouseCoordinates(ev) });
+        }, { passive: false });
+
+        // Crear canvas para la imagen
+        this.gameCanvas = document.createElement('CANVAS');
+        this.container.appendChild(this.gameCanvas);
+
+        this.srcImage = new Image();
+        this.imageLoaded = false;
+        this.srcImage.addEventListener("load", () => imageLoaded(this));
+
+        function handleLeave() {
+          events.push({ event: 'leave' });
+        }
+      }
+
+      // Obtiene el tamaño del contenedor
+      getContainerSize() {
+        let styl = window.getComputedStyle(this.container);
+        this.contWidth = parseFloat(styl.width);
+        this.contHeight = parseFloat(styl.height);
+      }
+
+      // Crea el rompecabezas (lógica de piezas)
+      create() {
+        this.container.innerHTML = ""; 
+        this.getContainerSize();
+        this.computenxAndny();
+        // Calcula la altura relativa para que las piezas sean lo más cuadradas posible
+        this.relativeHeight = (this.srcImage.naturalHeight / this.ny) / (this.srcImage.naturalWidth / this.nx);
+
+        this.defineShapes({ 
+          coeffDecentr: 0.12, 
+          twistf: [twist0, twist1, twist2, twist3][document.getElementById("shape").value - 1] 
+        });
+
+        this.polyPieces = [];
+        this.pieces.forEach(row => row.forEach(piece => {
+          this.polyPieces.push(new PolyPiece(piece, this));
+        }));
+
+        arrayShuffle(this.polyPieces);
+        this.evaluateZIndex();
+      }
+
+      // Calcula número de filas (ny) y columnas (nx)
+      computenxAndny() {
+        let kx, ky, width = this.srcImage.naturalWidth, height = this.srcImage.naturalHeight, npieces = this.nbPieces;
+        let err, errmin = 1e9;
+        let ncv, nch;
+
+        let nHPieces = mround(msqrt(npieces * width / height));
+        let nVPieces = mround(npieces / nHPieces);
+
+        for (ky = 0; ky < 5; ky++) {
+          ncv = nVPieces + ky - 2;
+          for (kx = 0; kx < 5; kx++) {
+            nch = nHPieces + kx - 2;
+            err = nch * height / ncv / width;
+            err = (err + 1 / err) - 2; // Error en ratio de dimensiones
+            err += mabs(1 - nch * ncv / npieces); // Error en número total de piezas
+
+            if (err < errmin) {
+              errmin = err;
+              this.nx = nch;
+              this.ny = ncv;
+            }
+          }
+        }
+      }
+
+      // Define la forma geométrica de cada pieza
+      defineShapes(shapeDesc) {
+        let { coeffDecentr, twistf } = shapeDesc;
+        const corners = [];
+        const nx = this.nx, ny = this.ny;
+        let np;
+
+        for (let ky = 0; ky <= ny; ++ky) {
+          corners[ky] = [];
+          for (let kx = 0; kx <= nx; ++kx) {
+            corners[ky][kx] = new Point(kx + alea(-coeffDecentr, coeffDecentr),
+              ky + alea(-coeffDecentr, coeffDecentr));
+            if (kx == 0) corners[ky][kx].x = 0;
+            if (kx == nx) corners[ky][kx].x = nx;
+            if (ky == 0) corners[ky][kx].y = 0;
+            if (ky == ny) corners[ky][kx].y = ny;
+          }
+        }
+
+        this.pieces = [];
+        for (let ky = 0; ky < ny; ++ky) {
+          this.pieces[ky] = [];
+          for (let kx = 0; kx < nx; ++kx) {
+            this.pieces[ky][kx] = np = new Piece(kx, ky);
+            // Lado superior
+            if (ky == 0) {
+              np.ts.points = [corners[ky][kx], corners[ky][kx + 1]];
+              np.ts.type = "d";
+            } else {
+              np.ts = this.pieces[ky - 1][kx].bs.reversed();
+            }
+            // Lado derecho
+            np.rs.points = [corners[ky][kx + 1], corners[ky + 1][kx + 1]];
+            np.rs.type = "d";
+            if (kx < nx - 1) {
+              if (intAlea(2)) twistf(np.rs, corners[ky][kx], corners[ky + 1][kx]);
+              else twistf(np.rs, corners[ky][kx + 2], corners[ky + 1][kx + 2]);
+            }
+            // Lado izquierdo
+            if (kx == 0) {
+              np.ls.points = [corners[ky + 1][kx], corners[ky][kx]];
+              np.ls.type = "d";
+            } else {
+              np.ls = this.pieces[ky][kx - 1].rs.reversed();
+            }
+            // Lado inferior
+            np.bs.points = [corners[ky + 1][kx + 1], corners[ky + 1][kx]];
+            np.bs.type = "d";
+            if (ky < ny - 1) {
+              if (intAlea(2)) twistf(np.bs, corners[ky][kx + 1], corners[ky][kx]);
+              else twistf(np.bs, corners[ky + 2][kx + 1], corners[ky + 2][kx]);
+            }
+          }
+        }
+      }
+
+      // Escala el rompecabezas al tamaño del contenedor
+      scale() {
+        const maxWidth = 0.95 * this.contWidth;
+        const maxHeight = 0.95 * this.contHeight;
+
+        this.gameHeight = maxHeight;
+        this.gameWidth = this.gameHeight * this.srcImage.naturalWidth / this.srcImage.naturalHeight;
+
+        if (this.gameWidth > maxWidth) {
+          this.gameWidth = maxWidth;
+          this.gameHeight = this.gameWidth * this.srcImage.naturalHeight / this.srcImage.naturalWidth;
+        }
+
+        this.gameCanvas.width = this.gameWidth;
+        this.gameCanvas.height = this.gameHeight;
+        this.gameCtx = this.gameCanvas.getContext("2d");
+        this.gameCtx.drawImage(this.srcImage, 0, 0, this.gameWidth, this.gameHeight);
+
+        this.gameCanvas.classList.add("gameCanvas");
+        this.gameCanvas.style.zIndex = 500;
+
+        this.scalex = this.gameWidth / this.nx;
+        this.scaley = this.gameHeight / this.ny;
+
+        this.pieces.forEach(row => {
+          row.forEach(piece => piece.scale(this));
+        });
+
+        this.offsx = (this.contWidth - this.gameWidth) / 2;
+        this.offsy = (this.contHeight - this.gameHeight) / 2;
+
+        // Distancia para conectar piezas
+        this.dConnect = mmax(10, mmin(this.scalex, this.scaley) / 10);
+        // Grosor del relieve
+        this.embossThickness = mmin(2 + this.scalex / 200 * (5 - 2), 5);
+      }
+
+      // Obtiene coordenadas del ratón relativas al contenedor
+      relativeMouseCoordinates(event) {
+        const br = this.container.getBoundingClientRect();
+        return {
+          x: event.clientX - br.x,
+          y: event.clientY - br.y
+        };
+      }
+
+      // Limita los rectángulos de posición para que las piezas no salgan de la pantalla
+      limitRectangle(rect) {
+        rect.x0 = mmin(mmax(rect.x0, -this.scalex / 2), this.contWidth - 1.5 * this.scalex);
+        rect.x1 = mmin(mmax(rect.x1, -this.scalex / 2), this.contWidth - 1.5 * this.scalex);
+        rect.y0 = mmin(mmax(rect.y0, -this.scaley / 2), this.contHeight - 1.5 * this.scaley);
+        rect.y1 = mmin(mmax(rect.y1, -this.scaley / 2), this.contHeight - 1.5 * this.scaley);
+      }
+
+      // Dispersa piezas en un rectángulo
+      spreadInRectangle(rect) {
+        this.limitRectangle(rect);
+        this.polyPieces.forEach(pp =>
+          pp.moveTo(alea(rect.x0, rect.x1), alea(rect.y0, rect.y1))
+        );
+      }
+
+      // Dispersa un conjunto específico de piezas en un rectángulo
+      spreadSetInRectangle(set, rect) {
+        this.limitRectangle(rect);
+        set.forEach(pp =>
+          pp.moveTo(alea(rect.x0, rect.x1), alea(rect.y0, rect.y1))
+        );
+      }
+
+      // Calcula posición inicial "óptima" de las piezas alrededor de la imagen
+      optimInitial() {
+        const minx = -this.scalex / 2;
+        const miny = -this.scaley / 2;
+        const maxx = this.contWidth - 1.5 * this.scalex;
+        const maxy = this.contHeight - 1.5 * this.scaley;
+        let freex = this.contWidth - this.gameWidth;
+        let freey = this.contHeight - this.gameHeight;
+
+        let where = [0, 0, 0, 0]; 
+        let rects = [];
+        
+        if (freex > 1.5 * this.scalex) {
+          where[1] = 1; // Derecha
+          rects[1] = { x0: this.gameWidth - 0.5 * this.scalex, x1: maxx, y0: miny, y1: maxy };
+        }
+        if (freex > 3 * this.scalex) {
+          where[3] = 1; // Izquierda
+          rects[3] = { x0: minx, x1: freex / 2 - 1.5 * this.scalex, y0: miny, y1: maxy };
+          rects[1].x0 = this.contWidth - freex / 2 - 0.5 * this.scalex;
+        }
+        if (freey > 1.5 * this.scaley) {
+          where[2] = 1; // Abajo
+          rects[2] = { x0: minx, x1: maxx, y0: this.gameHeight - 0.5 * this.scaley, y1: this.contHeight - 1.5 * this.scaley };
+        }
+        if (freey > 3 * this.scaley) {
+          where[0] = 1; // Arriba
+          rects[0] = { x0: minx, x1: maxx, y0: miny, y1: freey / 2 - 1.5 * this.scaley };
+          rects[2].y0 = this.contHeight - freey / 2 - 0.5 * this.scaley;
+        }
+        
+        if (where.reduce((sum, a) => sum + a) < 2) {
+          // Si no hay suficiente espacio definido, poner a un lado
+          if (freex - freey > 0.2 * this.scalex || where[1]) {
+            this.spreadInRectangle({ x0: this.gameWidth - this.scalex / 2, x1: maxx, y0: miny, y1: maxy });
+          } else if (freey - freex > 0.2 * this.scaley || where[2]) {
+            this.spreadInRectangle({ x0: minx, x1: maxx, y0: this.gameHeight - this.scaley / 2, y1: maxy });
+          } else {
+            if (this.gameWidth > this.gameHeight) {
+              this.spreadInRectangle({ x0: minx, x1: maxx, y0: this.gameHeight - this.scaley / 2, y1: maxy });
+            } else {
+              this.spreadInRectangle({ x0: this.gameWidth - this.scalex / 2, x1: maxx, y0: miny, y1: maxy });
+            }
+          }
+          return;
+        }
+
+        // Dividir piezas entre las áreas disponibles
+        let nrects = [];
+        rects.forEach(rect => { nrects.push(rect); });
+        let k0 = 0;
+        const npTot = this.nx * this.ny;
+        for (let k = 0; k < nrects.length; ++k) {
+          let k1 = mround((k + 1) / nrects.length * npTot);
+          this.spreadSetInRectangle(this.polyPieces.slice(k0, k1), nrects[k]);
+          k0 = k1;
+        }
+        arrayShuffle(this.polyPieces);
+        this.evaluateZIndex();
+      }
+
+      // Re-evalúa el orden visual (Z-Index) de los grupos de piezas
+      evaluateZIndex() {
+        for (let k = this.polyPieces.length - 1; k > 0; --k) {
+          if (this.polyPieces[k].pieces.length > this.polyPieces[k - 1].pieces.length) {
+            [this.polyPieces[k], this.polyPieces[k - 1]] = [this.polyPieces[k - 1], this.polyPieces[k]];
+          }
+        }
+        this.polyPieces.forEach((pp, k) => {
+          pp.canvas.style.zIndex = k + 10;
+        });
+        this.zIndexSup = this.polyPieces.length + 10; 
+      }
+    }
+
+    // Lógica para cargar archivos de imagen
+    let loadFile;
+    { 
+      let elFile = document.createElement('input');
+      elFile.setAttribute('type', 'file');
+      elFile.style.display = 'none';
+      elFile.addEventListener("change", getFile);
+
+      function getFile() {
+        if (this.files.length == 0) return;
+        let reader = new FileReader();
+        reader.addEventListener('load', () => {
+          puzzle.srcImage.src = reader.result;
+        });
+        reader.readAsDataURL(this.files[0]);
+      }
+
+      loadFile = function () {
+        elFile.setAttribute("accept", "image/*");
+        elFile.value = null; 
+        elFile.click();
+      };
+    }
+
+    // Carga la imagen de fondo inicial
+    function loadInitialFile() {
+      puzzle.srcImage.src = "Fondo.jpeg";
+    }
+
+    // Notifica que la imagen ha cargado
+    function imageLoaded(puzzle) {
+      events.push({ event: "srcImageLoaded" });
+      puzzle.imageLoaded = true;
+    }
+
+    // Ajusta la imagen al contenedor manteniendo proporciones
+    function fitImage(img, width, height) {
+      let wn = img.naturalWidth;
+      let hn = img.naturalHeight;
+      let w = width;
+      let h = w * hn / wn;
+      if (h > height) {
+        h = height;
+        w = h * wn / hn;
+      }
+      img.style.position = "absolute";
+      img.style.width = w + "px";
+      img.style.height = h + "px";
+      img.style.top = "50%";
+      img.style.left = "50%";
+      img.style.transform = "translate(-50%,-50%)";
+    }
+
+    // Bucle de animación y gestión de estados
+    let animate;
+    let events = []; // Cola de eventos
+
+    { 
+      let state = 0;
+      let moving; // Info sobre pieza movida
+      let tmpImage;
+
+      animate = function () {
+        requestAnimationFrame(animate);
+
+        let event;
+        if (events.length) event = events.shift(); 
+        if (event && event.event == "reset") state = 0;
+        if (event && event.event == "srcImageLoaded") state = 0;
+        
+        // Evento de redimensionamiento de ventana
+        if (event && event.event == "resize") {
+          puzzle.prevWidth = puzzle.contWidth;
+          puzzle.prevHeight = puzzle.contHeight;
+          puzzle.getContainerSize();
+          if (state == 15 || state > 60) { 
+            fitImage(tmpImage, puzzle.contWidth * 0.95, puzzle.contHeight * 0.95);
+          }
+          else if (state >= 25) { 
+            puzzle.prevGameWidth = puzzle.gameWidth;
+            puzzle.prevGameHeight = puzzle.gameHeight;
+            puzzle.scale();
+            let reScale = puzzle.contWidth / puzzle.prevWidth;
+            puzzle.polyPieces.forEach(pp => {
+              let nx = puzzle.contWidth / 2 - (puzzle.prevWidth / 2 - pp.x) * reScale;
+              let ny = puzzle.contHeight / 2 - (puzzle.prevHeight / 2 - pp.y) * reScale;
+              nx = mmin(mmax(nx, -puzzle.scalex / 2), puzzle.contWidth - 1.5 * puzzle.scalex);
+              ny = mmin(mmax(ny, -puzzle.scaley / 2), puzzle.contHeight - 1.5 * puzzle.scaley);
+              pp.moveTo(nx, ny);
+              pp.drawImage();
+            });
+          }
+          return;
+        }
+
+        switch (state) {
+          case 0: // Inicialización
+            state = 10;
+            break;
+
+          case 10: // Esperar carga de imagen
+            if (!puzzle.imageLoaded) return;
+            puzzle.container.innerHTML = ""; 
+            tmpImage = document.createElement("img");
+            tmpImage.src = puzzle.srcImage.src;
+            puzzle.getContainerSize();
+            fitImage(tmpImage, puzzle.contWidth * 0.95, puzzle.contHeight * 0.95);
+            tmpImage.style.boxShadow = "4px 4px 4px rgba(0, 0, 0, 0.5)";
+            puzzle.container.appendChild(tmpImage);
+            state = 15;
+            break;
+
+          case 15: // Esperar selección de piezas
+            if (autoStart) event = { event: "nbpieces", nbpieces: 12 };
+            autoStart = false;
+            if (!event) return;
+            if (event.event == "nbpieces") {
+              puzzle.nbPieces = event.nbpieces;
+              state = 20;
+            } else if (event.event == "srcImageLoaded") {
+              state = 10;
+              return;
+            } else return;
+
+          case 20: // Preparar piezas
+            menu.close();
+            puzzle.create(); 
+            puzzle.scale();
+            puzzle.polyPieces.forEach(pp => {
+              pp.drawImage();
+              pp.moveToInitialPlace();
+            });
+            puzzle.gameCanvas.style.top = puzzle.offsy + "px";
+            puzzle.gameCanvas.style.left = puzzle.offsx + "px";
+            puzzle.gameCanvas.style.display = "block";
+            state = 25;
+            break;
+
+          case 25: // Dispersar piezas (preparación)
+            puzzle.gameCanvas.style.display = "none"; 
+            puzzle.polyPieces.forEach(pp => {
+              pp.canvas.classList.add("moving");
+            });
+            state = 30;
+            break;
+
+          case 30: // Lanzar movimiento de dispersión
+            puzzle.optimInitial(); 
+            setTimeout(() => events.push({ event: "finished" }), 1200);
+            state = 35;
+            break;
+
+          case 35: // Esperar fin de animación de dispersión
+            if (!event || event.event != "finished") return;
+            puzzle.polyPieces.forEach(pp => {
+              pp.canvas.classList.remove("moving");
+            });
+            state = 50;
+            break;
+
+          case 50: // Esperar interacción del usuario (agarrar pieza)
+            if (!event) return;
+            if (event.event == "nbpieces") {
+              puzzle.nbPieces = event.nbpieces;
+              state = 20;
+              return;
+            }
+            if (event.event != "touch") return;
+            moving = {
+              xMouseInit: event.position.x,
+              yMouseInit: event.position.y
+            };
+
+            // Verificar si el clic está dentro de algún PolyPiece
+            for (let k = puzzle.polyPieces.length - 1; k >= 0; --k) {
+              let pp = puzzle.polyPieces[k];
+              if (pp.ctx.isPointInPath(pp.path, event.position.x - pp.x, event.position.y - pp.y)) {
+                moving.pp = pp;
+                moving.ppXInit = pp.x;
+                moving.ppYInit = pp.y;
+                puzzle.polyPieces.splice(k, 1);
+                puzzle.polyPieces.push(pp);
+                pp.canvas.style.zIndex = puzzle.zIndexSup; 
+                state = 55;
+                return;
+              }
+            }
+            break;
+
+          case 55: // Moviendo pieza
+            if (!event) return;
+            switch (event.event) {
+              case "move":
+                moving.pp.moveTo(event.position.x - moving.xMouseInit + moving.ppXInit,
+                  event.position.y - moving.yMouseInit + moving.ppYInit);
+                break;
+              case "leave":
+                // Al soltar, verificar si encaja con otros
+                let doneSomething;
+                do {
+                  doneSomething = false;
+                  for (let k = puzzle.polyPieces.length - 1; k >= 0; --k) {
+                    let pp = puzzle.polyPieces[k];
+                    if (pp == moving.pp) continue;
+                    if (moving.pp.ifNear(pp)) {
+                      if (pp.pieces.length > moving.pp.pieces.length) {
+                        pp.merge(moving.pp);
+                        moving.pp = pp;
+                      } else {
+                        moving.pp.merge(pp);
+                      }
+                      doneSomething = true;
+                      break;
+                    }
+                  }
+                } while (doneSomething);
+                puzzle.evaluateZIndex();
+                state = 50;
+                if (puzzle.polyPieces.length == 1) state = 60; // ¡Ganaste!
+                return;
+            }
+            break;
+
+         case 60: // Pantalla de victoria
+            lanzarCelebracion(); 
+            
+            // 1. Limpiamos las piezas
+            puzzle.container.innerHTML = "";
+            
+            // 2. Creamos la imagen final (su foto) para que se vea de fondo
+            const imagenFinal = document.createElement("img");
+            imagenFinal.src = puzzle.srcImage.src; // Usa la imagen cargada
+            fitImage(imagenFinal, puzzle.contWidth * 0.90, puzzle.contHeight * 0.90);
+            imagenFinal.style.boxShadow = "0 10px 30px rgba(0, 0, 0, 0.7)";
+            imagenFinal.style.borderRadius = "15px";
+            imagenFinal.style.zIndex = "1"; // Importante: z-index bajo
+            puzzle.container.appendChild(imagenFinal);
+
+            // 3. Mostramos el modal transparente DESPUÉS de un retraso
+            setTimeout(() => {
+                const modal = document.getElementById('modal-victoria');
+                modal.style.display = 'flex';
+                // Pequeño truco para que el desenfoque aparezca suavemente
+                modal.style.opacity = '0';
+                setTimeout(() => modal.style.opacity = '1', 50);
+            }, 1500); // Esperamos 1.5 segundos para que vea su foto y el confeti primero
+
+            // 4. Subir volumen de música (opcional)
+            const musica = document.getElementById('musicaFondo');
+            if(musica) musica.volume = 1.0; 
+
+            state = 65;
+            break;
+
+          case 9999: break;
+          default:
+            let st = state;
+            state = 9999;
+            throw ("Error, estado desconocido " + st);
+        }
+      };
+    }
+
+    // Gestión del menú de opciones
+    let menu = (function () {
+      let menu = { items: [] };
+      document.querySelectorAll("#menu li").forEach(menuEl => {
+        let kItem = menu.items.length;
+        let item = { element: menuEl, kItem: kItem };
+        menu.items[kItem] = item;
+      });
+
+      menu.open = function () {
+        menu.items.forEach(item => item.element.style.display = "block");
+        menu.opened = true;
+      };
+      menu.close = function () {
+        menu.items.forEach((item, k) => {
+          if (k > 0) item.element.style.display = "none"; 
+        });
+        menu.opened = false;
+      };
+      menu.items[0].element.addEventListener("click", () => {
+        if (menu.opened) menu.close(); else menu.open();
+      });
+      menu.items[1].element.addEventListener("click", loadInitialFile);
+      menu.items[2].element.addEventListener("click", loadFile);
+      for (let k = 4; k < menu.items.length; ++k) {
+        menu.items[k].element.addEventListener("click", () => events.push({ event: "nbpieces", nbpieces: [12, 25, 50, 100, 200][k - 4] }));
+      }
+      return menu;
+    })();
+
+    menu.close();
+
+    window.addEventListener("resize", event => {
+      if (events.length && events[events.length - 1].event == "resize") return;
+      events.push({ event: "resize" });
+    });
+
+    puzzle = new Puzzle({ container: "forPuzzle" });
+    autoStart = isMiniature(); 
+
+    loadInitialFile();
+    requestAnimationFrame(animate);
+    // ... aquí termina tu código anterior del puzzle ...
+
+    // === PEGA AQUÍ EL NUEVO CÓDIGO ===
+    function lanzarCelebracion() {
+     
+    // Agrega esta línea para ocultar el título al ganar
+    document.querySelector('.titulo-juego').style.display = 'none';
+
+    // 1. Mostrar el modal
+    document.getElementById('modal-victoria').style.display = 'flex';
+
+    // 2. Configuración de fuegos artificiales continuos
+    var end = Date.now() + (100 * 1000); // Esto lo hará durar muchísimo (100 segundos)
+
+    // Función interna para disparar ráfagas
+    (function frame() {
+      // Lanzar desde la izquierda
+      confetti({
+        particleCount: 3,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        zIndex: 10001 // <--- Esto lo pone encima de la ventana de texto
+      });
+      // Lanzar desde la derecha
+      confetti({
+        particleCount: 3,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        zIndex: 10001 // <--- Esto lo pone encima de la ventana de texto
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    }());
+}
+function reiniciarJuego() {
+    location.reload(); // Esto recarga la página y limpia todo
+}
+
+// Asegúrate de que la función lanzarCelebracion tenga el zIndex alto 
+// para que el confeti pase por encima del mensaje:
+function lanzarCelebracion() {
+    var end = Date.now() + (100 * 1000);
+
+    (function frame() {
+      confetti({
+        particleCount: 3,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        zIndex: 10001 
+      });
+      confetti({
+        particleCount: 3,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        zIndex: 10001 
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    }());
+}
+  </script>
+  <div id="modal-victoria" class="modal">
+  <div class="contenido-modal">
+    <h2>¡Lo lograste, mi amor! ❤️</h2>
+    <p>Eres la mejor resolviendo acertijos y mi corazón. ¡Te amo, Esme🥰!</p>
+    <button onclick="reiniciarJuego()">Vuelve al Inicio👉👈</button>
+  </div>
+</div>
+</div>
+</body>
+</html>
